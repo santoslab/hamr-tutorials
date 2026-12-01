@@ -28,7 +28,7 @@ jobs:
       branch_name: ${{ github.run_id }}-${{github.run_attempt}}
     steps: 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Update
         run: |
           echo "Welcome to the updater - looking for $branch_name"

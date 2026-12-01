@@ -23,17 +23,17 @@ jobs:
     name: HAMR-codegen
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: sireum/kekinian
           path: kekinian
           submodules: recursive
       - name: Checkout provers-env
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: loonwerks/INSPECTA-models
           path: INSPECTA-models
@@ -42,25 +42,25 @@ jobs:
           sparse-checkout: provers-env
       - name: Cache Java
         id: cache-java
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: kekinian/bin/linux/java
           key: ${{ runner.os }}-${{ hashFiles('kekinian/versions.properties') }}-java
       - name: Cache Scala
         id: cache-scala
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: kekinian/bin/scala
           key: ${{ runner.os }}-${{ hashFiles('kekinian/versions.properties') }}-scala
       - name: Cache Coursier
         id: cache-coursier
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: cache/coursier
           key: ${{ runner.os }}-${{ hashFiles('kekinian/versions.properties') }}-coursier
       - name: Cache SMT2 solvers
         id: cache-smt2
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             kekinian/bin/linux/cvc
@@ -71,7 +71,7 @@ jobs:
           key: ${{ runner.os }}-${{ hashFiles('kekinian/versions.properties') }}-smt2
       - name: Cache FMIDE
         id: cache-fmide
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: kekinian/bin/linux/fmide
           key: ${{ runner.os }}-${{ hashFiles('kekinian/bin/install/fmide*') }}-fmide
