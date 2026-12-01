@@ -93,10 +93,13 @@ impl ComponentContracts {
   }
 
   /// `prev` has completed a dispatch: check its CEP_Post against the pre-state
-  /// saved when it was dispatched.
+  /// saved when it was dispatched, which this consumes.
   pub fn on_complete<V: SystemView, S: ViolationSink>(&mut self, prev: crate::Thread, s: &mut V, out: &mut S) {
     match prev {
       crate::Thread::temp_sensor_temp_sensor => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_temp_sensor_temp_sensor.take();
         s.focus(Some(crate::Thread::temp_sensor_temp_sensor));
         let post = PostState_temp_sensor_temp_sensor {
           api_temp_changed: s.get_temp_sensor_temp_sensor_temp_changed(),
@@ -104,7 +107,7 @@ impl ComponentContracts {
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "temp_sensor_temp_sensor", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_temp_sensor_temp_sensor {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::temp_sensor_temp_sensor_GUMBOX::compute_CEP_Post(
             post.api_temp_changed, post.api_current_temp) {
             out.report(crate::Event::CepPostViolation { thread: "temp_sensor_temp_sensor", pre: pre, post: &post });
@@ -114,13 +117,16 @@ impl ComponentContracts {
         }
       }
       crate::Thread::operator_interface_operator_interface => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_operator_interface_operator_interface.take();
         s.focus(Some(crate::Thread::operator_interface_operator_interface));
         let post = PostState_operator_interface_operator_interface {
           api_desired_temp: s.get_operator_interface_operator_interface_desired_temp(),
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "operator_interface_operator_interface", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_operator_interface_operator_interface {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::operator_interface_operator_interface_GUMBOX::compute_CEP_Post(
             post.api_desired_temp) {
             out.report(crate::Event::CepPostViolation { thread: "operator_interface_operator_interface", pre: pre, post: &post });
@@ -130,6 +136,9 @@ impl ComponentContracts {
         }
       }
       crate::Thread::thermostat_thermostat => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_thermostat_thermostat.take();
         s.focus(Some(crate::Thread::thermostat_thermostat));
         let post = PostState_thermostat_thermostat {
           currentSetPoints: s.get_thermostat_thermostat_sv_currentSetPoints(),
@@ -138,7 +147,7 @@ impl ComponentContracts {
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "thermostat_thermostat", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_thermostat_thermostat {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::thermostat_thermostat_GUMBOX::compute_CEP_Post(
             pre.In_currentSetPoints, pre.In_lastCmd, post.currentSetPoints, post.lastCmd, pre.api_temp_changed, pre.api_desired_temp, pre.api_current_temp, post.api_heat_control) {
             out.report(crate::Event::CepPostViolation { thread: "thermostat_thermostat", pre: pre, post: &post });
@@ -148,13 +157,16 @@ impl ComponentContracts {
         }
       }
       crate::Thread::heat_source_heat_source => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_heat_source_heat_source.take();
         s.focus(Some(crate::Thread::heat_source_heat_source));
         let post = PostState_heat_source_heat_source {
           heater_state: s.get_heat_source_heat_source_sv_heater_state(),
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "heat_source_heat_source", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_heat_source_heat_source {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::heat_source_heat_source_GUMBOX::compute_CEP_Post(
             pre.In_heater_state, post.heater_state, pre.api_heat_control) {
             out.report(crate::Event::CepPostViolation { thread: "heat_source_heat_source", pre: pre, post: &post });
