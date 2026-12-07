@@ -37,6 +37,11 @@ jobs:
         with:
           path: cache\coursier
           key: ${{ runner.os }}-${{ hashFiles('kekinian\versions.properties') }}-coursier
+          # A versions.properties change otherwise starts from an empty cache and
+          # downloads every artifact from Maven Central at once, which it rate limits
+          # (HTTP 429).  Falling back to the newest earlier coursier cache (a prefix
+          # match only sees caches saved with this path) fetches just what changed.
+          restore-keys: ${{ runner.os }}-
       - name: Cache SMT2 solvers
         id: cache-smt2
         uses: actions/cache@v6
