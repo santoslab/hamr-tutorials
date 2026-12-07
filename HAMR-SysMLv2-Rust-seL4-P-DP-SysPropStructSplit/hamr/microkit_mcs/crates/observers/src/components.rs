@@ -94,17 +94,20 @@ impl ComponentContracts {
   }
 
   /// `prev` has completed a dispatch: check its CEP_Post against the pre-state
-  /// saved when it was dispatched.
+  /// saved when it was dispatched, which this consumes.
   pub fn on_complete<V: SystemView, S: ViolationSink>(&mut self, prev: crate::Thread, s: &mut V, out: &mut S) {
     match prev {
       crate::Thread::gen_gen => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_gen_gen.take();
         s.focus(Some(crate::Thread::gen_gen));
         let post = PostState_gen_gen {
           api_outstruct: s.get_gen_gen_outstruct(),
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "gen_gen", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_gen_gen {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::gen_gen_GUMBOX::compute_CEP_Post(
             post.api_outstruct) {
             out.report(crate::Event::CepPostViolation { thread: "gen_gen", pre: pre, post: &post });
@@ -114,6 +117,9 @@ impl ComponentContracts {
         }
       }
       crate::Thread::splitter_splitter => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_splitter_splitter.take();
         s.focus(Some(crate::Thread::splitter_splitter));
         let post = PostState_splitter_splitter {
           api_xfield: s.get_splitter_splitter_xfield(),
@@ -121,7 +127,7 @@ impl ComponentContracts {
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "splitter_splitter", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_splitter_splitter {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::splitter_splitter_GUMBOX::compute_CEP_Post(
             pre.api_instruct, post.api_xfield, post.api_yfield) {
             out.report(crate::Event::CepPostViolation { thread: "splitter_splitter", pre: pre, post: &post });
@@ -131,13 +137,16 @@ impl ComponentContracts {
         }
       }
       crate::Thread::incx_incx => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_incx_incx.take();
         s.focus(Some(crate::Thread::incx_incx));
         let post = PostState_incx_incx {
           api_outxfield: s.get_incx_incx_outxfield(),
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "incx_incx", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_incx_incx {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::incx_incx_GUMBOX::compute_CEP_Post(
             pre.api_inxfield, post.api_outxfield) {
             out.report(crate::Event::CepPostViolation { thread: "incx_incx", pre: pre, post: &post });
@@ -147,13 +156,16 @@ impl ComponentContracts {
         }
       }
       crate::Thread::clampx_clampx => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_clampx_clampx.take();
         s.focus(Some(crate::Thread::clampx_clampx));
         let post = PostState_clampx_clampx {
           api_outxfield: s.get_clampx_clampx_outxfield(),
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "clampx_clampx", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_clampx_clampx {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::clampx_clampx_GUMBOX::compute_CEP_Post(
             pre.api_inxfield, post.api_outxfield) {
             out.report(crate::Event::CepPostViolation { thread: "clampx_clampx", pre: pre, post: &post });
@@ -163,13 +175,16 @@ impl ComponentContracts {
         }
       }
       crate::Thread::decy_decy => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_decy_decy.take();
         s.focus(Some(crate::Thread::decy_decy));
         let post = PostState_decy_decy {
           api_outyfield: s.get_decy_decy_outyfield(),
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "decy_decy", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_decy_decy {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::decy_decy_GUMBOX::compute_CEP_Post(
             pre.api_inyfield, post.api_outyfield) {
             out.report(crate::Event::CepPostViolation { thread: "decy_decy", pre: pre, post: &post });
@@ -179,13 +194,16 @@ impl ComponentContracts {
         }
       }
       crate::Thread::merger_merger => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_merger_merger.take();
         s.focus(Some(crate::Thread::merger_merger));
         let post = PostState_merger_merger {
           api_outstruct: s.get_merger_merger_outstruct(),
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "merger_merger", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_merger_merger {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::merger_merger_GUMBOX::compute_CEP_Post(
             pre.api_inxfield, pre.api_inyfield, post.api_outstruct) {
             out.report(crate::Event::CepPostViolation { thread: "merger_merger", pre: pre, post: &post });
@@ -195,13 +213,16 @@ impl ComponentContracts {
         }
       }
       crate::Thread::consume_consume => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_consume_consume.take();
         s.focus(Some(crate::Thread::consume_consume));
         let post = PostState_consume_consume {
           last_x: s.get_consume_consume_sv_last_x(),
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "consume_consume", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_consume_consume {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::consume_consume_GUMBOX::compute_CEP_Post(
             pre.In_last_x, post.last_x, pre.api_instruct) {
             out.report(crate::Event::CepPostViolation { thread: "consume_consume", pre: pre, post: &post });
