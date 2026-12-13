@@ -321,4 +321,13 @@ object Art {
   def observeOutPortVariable(portId: Art.PortId): Option[DataContent] = {
     return ArtNative.observeOutPortVariable(portId)
   }
+
+  /** The number of values ever put on an out port (it only grows).  The runtime monitor compares it
+    * before and after a handler of a sporadic dispatch, so that a handler's post-state shows only
+    * the event outputs that handler put, without touching what is staged for release.  Kept by the
+    * JVM implementation only: runtime monitoring is JVM only, and the transpiled one halts.
+    */
+  def outPortPutCount(portId: Art.PortId): Z = {
+    return ArtNative.outPortPutCount(portId)
+  }
 }

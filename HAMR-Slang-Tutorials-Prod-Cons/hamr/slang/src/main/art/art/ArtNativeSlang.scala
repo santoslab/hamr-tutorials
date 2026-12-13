@@ -292,6 +292,13 @@ object ArtNativeSlang {
     }
   }
 
+  // Only the JVM runtime monitor uses put counts, and codegen rejects runtime monitoring for
+  // transpiled projects, so this implementation keeps no counters: counting every put would need a
+  // map sized for every out port and a counter that cannot overflow in 32-bit builds.
+  def outPortPutCount(portId: Art.PortId): Z = {
+    halt("Art.outPortPutCount is not supported on transpiled targets (runtime monitoring is JVM only)")
+  }
+
   def logInfo(title: String, msg: String): Unit = {
     print(title)
     print(": ")

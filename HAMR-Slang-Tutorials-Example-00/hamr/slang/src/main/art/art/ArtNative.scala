@@ -153,4 +153,11 @@ import art.scheduling.Scheduler
      * @return If the port is non-empty, a [[Some]] of [[DataContent]]. Otherwise [[None]].
      */
   def observeOutPortVariable(portId: Art.PortId): Option[DataContent] = $
+
+  /**
+     * The number of values ever put on an application out port; it only grows.
+     *
+     * @param portId the id of the OUTPUT port
+     */
+  def outPortPutCount(portId: Art.PortId): Z = $
 }

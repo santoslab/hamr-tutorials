@@ -98,6 +98,8 @@ object ArtNative_Ext {
   val outInfrastructurePorts: MMap[Z, ArtMessage] = concMap()
   val inPortVariables: MMap[Z, ArtMessage] = concMap()
   val outPortVariables: MMap[Z, ArtMessage] = concMap()
+  // values ever put per out port (Art.outPortPutCount); never reset, only compared
+  val outPortPutCounts: MMap[Z, Z] = concMap()
 
 
   // Initializes system state in preparation for execution of initialize, compute, and finalize phases
@@ -162,6 +164,7 @@ object ArtNative_Ext {
   def putValue(portId: Art.PortId, data: DataContent): Unit = {
     // wrap the Art.DataContent value into an ArtMessage with time stamps
     outPortVariables(portId.toZ) = ArtMessage(data = data, srcPortId = Some(portId), putValueTimestamp = Art.time())
+    outPortPutCounts(portId.toZ) = outPortPutCounts.getOrElse(portId.toZ, Z(0)) + 1
   }
 
   def getValue(portId: Art.PortId): Option[DataContent] = {
@@ -451,9 +454,18 @@ object ArtNative_Ext {
    * Because a bridge's testCompute() doesn't clear outputs, this method can be
    * used by users to manually clear the output if desired. This is useful for
    * tests involving multiple dispatches.
+   *
+   * Besides the output port variables, it clears what an earlier entry point released to the
+   * infrastructure ports of event out ports: event outputs belong to one dispatch, so without this
+   * a dispatch that sends nothing would appear (via observeOutInfrastructurePort) to have re-sent
+   * an earlier entry point's event.  Data out ports keep their last released value.
    */
   def manuallyClearOutput(): Unit = {
     outPortVariables.clear()
+    for (portId <- outInfrastructurePorts.keys.toList
+         if Art.port(Art.PortId.fromZ(portId)).mode == PortMode.EventOut) {
+      outInfrastructurePorts -= portId
+    }
   }
 
   // JH: Refactor
@@ -560,5 +572,9 @@ object ArtNative_Ext {
       case scala.Some(value: ArtMessage) => org.sireum.Some[DataContent](value.data)
       case scala.None => org.sireum.None[DataContent]()
     }
+  }
+
+  def outPortPutCount(portId: Art.PortId): Z = {
+    return outPortPutCounts.getOrElse(portId.toZ, Z(0))
   }
 }
