@@ -19,21 +19,32 @@ pub mod channels {
 
 extern "C" {
   fn test_get_gen_gen_outstruct(value: *mut SysPropStructSplit_Data_Model::StructXY) -> bool;
-  fn test_put_gen_gen_outstruct(value: *mut SysPropStructSplit_Data_Model::StructXY);
+  fn test_put_gen_gen_outstruct(value: *mut SysPropStructSplit_Data_Model::StructXY) -> bool;
   fn test_get_splitter_splitter_xfield(value: *mut i32) -> bool;
-  fn test_put_splitter_splitter_xfield(value: *mut i32);
+  fn test_put_splitter_splitter_xfield(value: *mut i32) -> bool;
   fn test_get_splitter_splitter_yfield(value: *mut i32) -> bool;
-  fn test_put_splitter_splitter_yfield(value: *mut i32);
+  fn test_put_splitter_splitter_yfield(value: *mut i32) -> bool;
   fn test_get_incx_incx_outxfield(value: *mut i32) -> bool;
-  fn test_put_incx_incx_outxfield(value: *mut i32);
+  fn test_put_incx_incx_outxfield(value: *mut i32) -> bool;
   fn test_get_clampx_clampx_outxfield(value: *mut i32) -> bool;
-  fn test_put_clampx_clampx_outxfield(value: *mut i32);
+  fn test_put_clampx_clampx_outxfield(value: *mut i32) -> bool;
   fn test_get_decy_decy_outyfield(value: *mut i32) -> bool;
-  fn test_put_decy_decy_outyfield(value: *mut i32);
+  fn test_put_decy_decy_outyfield(value: *mut i32) -> bool;
   fn test_get_merger_merger_outstruct(value: *mut SysPropStructSplit_Data_Model::StructXY) -> bool;
-  fn test_put_merger_merger_outstruct(value: *mut SysPropStructSplit_Data_Model::StructXY);
+  fn test_put_merger_merger_outstruct(value: *mut SysPropStructSplit_Data_Model::StructXY) -> bool;
   fn test_get_consume_consume_sv_last_x(value: *mut i32) -> bool;
-  fn test_put_consume_consume_sv_last_x(value: *mut i32);
+  fn test_put_consume_consume_sv_last_x(value: *mut i32) -> bool;
+}
+
+/// Fail the running test when an injection is refused: the receiving dequeue would drop
+/// the value, so the checks must not see it either.  Returns `ok`.
+fn rejected_unless(target: &str, ty: &str, ok: bool) -> bool {
+  if !ok {
+    crate::system_tests::harness::fail_with(format_args!(
+      "injection into {} ({}) rejected: not a valid {}, so the receiving dequeue would drop it; nothing was changed",
+      target, ty, ty));
+  }
+  ok
 }
 
 /// Current value of the port `gen_gen_outstruct`, or None when nothing is queued.
@@ -44,12 +55,28 @@ pub fn get_gen_gen_outstruct() -> Option<SysPropStructSplit_Data_Model::StructXY
   }
 }
 
-/// Publish `value` to the port `gen_gen_outstruct`, as its producer would.
+/// Publish `value` to the port `gen_gen_outstruct`, as its producer would.  A value the
+/// consumers' dequeue would drop fails the test and changes nothing.
 pub fn put_gen_gen_outstruct(value: SysPropStructSplit_Data_Model::StructXY) {
-  unsafe {
-    let mut v = value;
-    test_put_gen_gen_outstruct(&mut v);
+  if !preflight_gen_gen_outstruct(&value) {
+    return;
   }
+  inject_gen_gen_outstruct(value);
+}
+
+/// Every bit pattern is a `SysPropStructSplit_Data_Model::StructXY`, so `gen_gen_outstruct`'s dequeue accepts any value.
+fn preflight_gen_gen_outstruct(_value: &SysPropStructSplit_Data_Model::StructXY) -> bool {
+  true
+}
+
+/// The send itself, of a value its preflight_ accepted.  The C side checks it again
+/// (it refuses what the dequeue would drop); false when it did.
+fn inject_gen_gen_outstruct(value: SysPropStructSplit_Data_Model::StructXY) -> bool {
+  let mut v = value;
+  if !unsafe { test_put_gen_gen_outstruct(&mut v) } {
+    return rejected_unless("gen_gen_outstruct", "SysPropStructSplit_Data_Model::StructXY", false);
+  }
+  true
 }
 
 /// Current value of the port `splitter_splitter_xfield`, or None when nothing is queued.
@@ -60,12 +87,28 @@ pub fn get_splitter_splitter_xfield() -> Option<i32> {
   }
 }
 
-/// Publish `value` to the port `splitter_splitter_xfield`, as its producer would.
+/// Publish `value` to the port `splitter_splitter_xfield`, as its producer would.  A value the
+/// consumers' dequeue would drop fails the test and changes nothing.
 pub fn put_splitter_splitter_xfield(value: i32) {
-  unsafe {
-    let mut v = value;
-    test_put_splitter_splitter_xfield(&mut v);
+  if !preflight_splitter_splitter_xfield(&value) {
+    return;
   }
+  inject_splitter_splitter_xfield(value);
+}
+
+/// Every bit pattern is a `i32`, so `splitter_splitter_xfield`'s dequeue accepts any value.
+fn preflight_splitter_splitter_xfield(_value: &i32) -> bool {
+  true
+}
+
+/// The send itself, of a value its preflight_ accepted.  The C side checks it again
+/// (it refuses what the dequeue would drop); false when it did.
+fn inject_splitter_splitter_xfield(value: i32) -> bool {
+  let mut v = value;
+  if !unsafe { test_put_splitter_splitter_xfield(&mut v) } {
+    return rejected_unless("splitter_splitter_xfield", "i32", false);
+  }
+  true
 }
 
 /// Current value of the port `splitter_splitter_yfield`, or None when nothing is queued.
@@ -76,12 +119,28 @@ pub fn get_splitter_splitter_yfield() -> Option<i32> {
   }
 }
 
-/// Publish `value` to the port `splitter_splitter_yfield`, as its producer would.
+/// Publish `value` to the port `splitter_splitter_yfield`, as its producer would.  A value the
+/// consumers' dequeue would drop fails the test and changes nothing.
 pub fn put_splitter_splitter_yfield(value: i32) {
-  unsafe {
-    let mut v = value;
-    test_put_splitter_splitter_yfield(&mut v);
+  if !preflight_splitter_splitter_yfield(&value) {
+    return;
   }
+  inject_splitter_splitter_yfield(value);
+}
+
+/// Every bit pattern is a `i32`, so `splitter_splitter_yfield`'s dequeue accepts any value.
+fn preflight_splitter_splitter_yfield(_value: &i32) -> bool {
+  true
+}
+
+/// The send itself, of a value its preflight_ accepted.  The C side checks it again
+/// (it refuses what the dequeue would drop); false when it did.
+fn inject_splitter_splitter_yfield(value: i32) -> bool {
+  let mut v = value;
+  if !unsafe { test_put_splitter_splitter_yfield(&mut v) } {
+    return rejected_unless("splitter_splitter_yfield", "i32", false);
+  }
+  true
 }
 
 /// Current value of the port `incx_incx_outxfield`, or None when nothing is queued.
@@ -92,12 +151,28 @@ pub fn get_incx_incx_outxfield() -> Option<i32> {
   }
 }
 
-/// Publish `value` to the port `incx_incx_outxfield`, as its producer would.
+/// Publish `value` to the port `incx_incx_outxfield`, as its producer would.  A value the
+/// consumers' dequeue would drop fails the test and changes nothing.
 pub fn put_incx_incx_outxfield(value: i32) {
-  unsafe {
-    let mut v = value;
-    test_put_incx_incx_outxfield(&mut v);
+  if !preflight_incx_incx_outxfield(&value) {
+    return;
   }
+  inject_incx_incx_outxfield(value);
+}
+
+/// Every bit pattern is a `i32`, so `incx_incx_outxfield`'s dequeue accepts any value.
+fn preflight_incx_incx_outxfield(_value: &i32) -> bool {
+  true
+}
+
+/// The send itself, of a value its preflight_ accepted.  The C side checks it again
+/// (it refuses what the dequeue would drop); false when it did.
+fn inject_incx_incx_outxfield(value: i32) -> bool {
+  let mut v = value;
+  if !unsafe { test_put_incx_incx_outxfield(&mut v) } {
+    return rejected_unless("incx_incx_outxfield", "i32", false);
+  }
+  true
 }
 
 /// Current value of the port `clampx_clampx_outxfield`, or None when nothing is queued.
@@ -108,12 +183,28 @@ pub fn get_clampx_clampx_outxfield() -> Option<i32> {
   }
 }
 
-/// Publish `value` to the port `clampx_clampx_outxfield`, as its producer would.
+/// Publish `value` to the port `clampx_clampx_outxfield`, as its producer would.  A value the
+/// consumers' dequeue would drop fails the test and changes nothing.
 pub fn put_clampx_clampx_outxfield(value: i32) {
-  unsafe {
-    let mut v = value;
-    test_put_clampx_clampx_outxfield(&mut v);
+  if !preflight_clampx_clampx_outxfield(&value) {
+    return;
   }
+  inject_clampx_clampx_outxfield(value);
+}
+
+/// Every bit pattern is a `i32`, so `clampx_clampx_outxfield`'s dequeue accepts any value.
+fn preflight_clampx_clampx_outxfield(_value: &i32) -> bool {
+  true
+}
+
+/// The send itself, of a value its preflight_ accepted.  The C side checks it again
+/// (it refuses what the dequeue would drop); false when it did.
+fn inject_clampx_clampx_outxfield(value: i32) -> bool {
+  let mut v = value;
+  if !unsafe { test_put_clampx_clampx_outxfield(&mut v) } {
+    return rejected_unless("clampx_clampx_outxfield", "i32", false);
+  }
+  true
 }
 
 /// Current value of the port `decy_decy_outyfield`, or None when nothing is queued.
@@ -124,12 +215,28 @@ pub fn get_decy_decy_outyfield() -> Option<i32> {
   }
 }
 
-/// Publish `value` to the port `decy_decy_outyfield`, as its producer would.
+/// Publish `value` to the port `decy_decy_outyfield`, as its producer would.  A value the
+/// consumers' dequeue would drop fails the test and changes nothing.
 pub fn put_decy_decy_outyfield(value: i32) {
-  unsafe {
-    let mut v = value;
-    test_put_decy_decy_outyfield(&mut v);
+  if !preflight_decy_decy_outyfield(&value) {
+    return;
   }
+  inject_decy_decy_outyfield(value);
+}
+
+/// Every bit pattern is a `i32`, so `decy_decy_outyfield`'s dequeue accepts any value.
+fn preflight_decy_decy_outyfield(_value: &i32) -> bool {
+  true
+}
+
+/// The send itself, of a value its preflight_ accepted.  The C side checks it again
+/// (it refuses what the dequeue would drop); false when it did.
+fn inject_decy_decy_outyfield(value: i32) -> bool {
+  let mut v = value;
+  if !unsafe { test_put_decy_decy_outyfield(&mut v) } {
+    return rejected_unless("decy_decy_outyfield", "i32", false);
+  }
+  true
 }
 
 /// Current value of the port `merger_merger_outstruct`, or None when nothing is queued.
@@ -140,12 +247,28 @@ pub fn get_merger_merger_outstruct() -> Option<SysPropStructSplit_Data_Model::St
   }
 }
 
-/// Publish `value` to the port `merger_merger_outstruct`, as its producer would.
+/// Publish `value` to the port `merger_merger_outstruct`, as its producer would.  A value the
+/// consumers' dequeue would drop fails the test and changes nothing.
 pub fn put_merger_merger_outstruct(value: SysPropStructSplit_Data_Model::StructXY) {
-  unsafe {
-    let mut v = value;
-    test_put_merger_merger_outstruct(&mut v);
+  if !preflight_merger_merger_outstruct(&value) {
+    return;
   }
+  inject_merger_merger_outstruct(value);
+}
+
+/// Every bit pattern is a `SysPropStructSplit_Data_Model::StructXY`, so `merger_merger_outstruct`'s dequeue accepts any value.
+fn preflight_merger_merger_outstruct(_value: &SysPropStructSplit_Data_Model::StructXY) -> bool {
+  true
+}
+
+/// The send itself, of a value its preflight_ accepted.  The C side checks it again
+/// (it refuses what the dequeue would drop); false when it did.
+fn inject_merger_merger_outstruct(value: SysPropStructSplit_Data_Model::StructXY) -> bool {
+  let mut v = value;
+  if !unsafe { test_put_merger_merger_outstruct(&mut v) } {
+    return rejected_unless("merger_merger_outstruct", "SysPropStructSplit_Data_Model::StructXY", false);
+  }
+  true
 }
 
 /// Current value of the GUMBO state variable `consume_consume_sv_last_x`, or None when nothing is queued.
@@ -158,13 +281,23 @@ pub fn get_consume_consume_sv_last_x() -> Option<i32> {
 
 /// Set the GUMBO state variable `last_x` on `consume_consume`.  The thread adopts
 /// it at the start of its next dispatch, before computing; if nothing is set it keeps
-/// the value it already had.
+/// the value it already had.  A value the thread's dequeue would drop fails the test
+/// and changes nothing.
 pub fn put_consume_consume_sv_last_x(value: i32) {
-  crate::system_tests::observe::injected_consume_consume_sv_last_x(value.clone());
-  unsafe {
-    let mut v = value;
-    test_put_consume_consume_sv_last_x(&mut v);
+  if !preflight_consume_consume_sv_last_x(&value) {
+    return;
   }
+  let mut v = value;
+  if !unsafe { test_put_consume_consume_sv_last_x(&mut v) } {
+    rejected_unless("consume_consume.last_x", "i32", false);
+    return;
+  }
+  crate::system_tests::observe::injected_consume_consume_sv_last_x(v);
+}
+
+/// Every bit pattern is a `i32`, so `consume_consume.last_x`'s dequeue accepts any value.
+fn preflight_consume_consume_sv_last_x(_value: &i32) -> bool {
+  true
 }
 
 /// End every connection's setup batch: at every scheduler command and at each test's
@@ -183,6 +316,11 @@ pub struct splitter_splitter_PreState {
 /// it up on its next dispatch, so the usual ordering applies: park immediately
 /// before it with `api::run_to_thread`, set, then `api::sstep(1)`.
 pub fn set_splitter_splitter(s: splitter_splitter_PreState) {
+  let mut ok = true;
+  ok = preflight_gen_gen_outstruct(&s.instruct) && ok;
+  if !ok {
+    return;
+  }
   put_gen_gen_outstruct(s.instruct);
 }
 
@@ -197,6 +335,11 @@ pub struct incx_incx_PreState {
 /// it up on its next dispatch, so the usual ordering applies: park immediately
 /// before it with `api::run_to_thread`, set, then `api::sstep(1)`.
 pub fn set_incx_incx(s: incx_incx_PreState) {
+  let mut ok = true;
+  ok = preflight_splitter_splitter_xfield(&s.inxfield) && ok;
+  if !ok {
+    return;
+  }
   put_splitter_splitter_xfield(s.inxfield);
 }
 
@@ -211,6 +354,11 @@ pub struct clampx_clampx_PreState {
 /// it up on its next dispatch, so the usual ordering applies: park immediately
 /// before it with `api::run_to_thread`, set, then `api::sstep(1)`.
 pub fn set_clampx_clampx(s: clampx_clampx_PreState) {
+  let mut ok = true;
+  ok = preflight_incx_incx_outxfield(&s.inxfield) && ok;
+  if !ok {
+    return;
+  }
   put_incx_incx_outxfield(s.inxfield);
 }
 
@@ -225,6 +373,11 @@ pub struct decy_decy_PreState {
 /// it up on its next dispatch, so the usual ordering applies: park immediately
 /// before it with `api::run_to_thread`, set, then `api::sstep(1)`.
 pub fn set_decy_decy(s: decy_decy_PreState) {
+  let mut ok = true;
+  ok = preflight_splitter_splitter_yfield(&s.inyfield) && ok;
+  if !ok {
+    return;
+  }
   put_splitter_splitter_yfield(s.inyfield);
 }
 
@@ -240,6 +393,12 @@ pub struct merger_merger_PreState {
 /// it up on its next dispatch, so the usual ordering applies: park immediately
 /// before it with `api::run_to_thread`, set, then `api::sstep(1)`.
 pub fn set_merger_merger(s: merger_merger_PreState) {
+  let mut ok = true;
+  ok = preflight_clampx_clampx_outxfield(&s.inxfield) && ok;
+  ok = preflight_decy_decy_outyfield(&s.inyfield) && ok;
+  if !ok {
+    return;
+  }
   put_clampx_clampx_outxfield(s.inxfield);
   put_decy_decy_outyfield(s.inyfield);
 }
@@ -256,6 +415,12 @@ pub struct consume_consume_PreState {
 /// it up on its next dispatch, so the usual ordering applies: park immediately
 /// before it with `api::run_to_thread`, set, then `api::sstep(1)`.
 pub fn set_consume_consume(s: consume_consume_PreState) {
+  let mut ok = true;
+  ok = preflight_merger_merger_outstruct(&s.instruct) && ok;
+  ok = preflight_consume_consume_sv_last_x(&s.sv_last_x) && ok;
+  if !ok {
+    return;
+  }
   put_merger_merger_outstruct(s.instruct);
   put_consume_consume_sv_last_x(s.sv_last_x);
 }

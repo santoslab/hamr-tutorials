@@ -134,7 +134,8 @@ library package HAMR {
     doc AADL_Doc
     /*
      * Escape hatch for the structural naming convention of
-     * Platform_Provided elements.
+     * Platform_Provided elements, and the name a stock executable gives
+     * one of its topics.
      *
      * By default the native name of a platform-provided element is derived
      * from model structure: for data types, SysML package name = platform
@@ -148,17 +149,27 @@ library package HAMR {
      * identifiers, or a deliberate rename on the model side.
      *
      * The expected format depends on what the property is attached to:
-     *   - data component:  "pkg/msg/Type"  (three segments, e.g.
-     *     "example_interfaces/srv/AddTwoInts" for a service type)
+     *   - data component:  "pkg/msg/Type"  (three segments; the ROS 2
+     *     backend accepts msg types only, so srv and action types cannot
+     *     be named yet)
      *   - thread (component): "pkg/executable"  (two segments)
+     *   - port of a Platform_Provided thread: the topic name the
+     *     executable itself uses, relative or absolute (e.g., "can_tx").
+     *     Alone, it is the topic the port is bound to.  With a
+     *     HAMR_ROS::Ros_Topic_Name that resolves to a different topic under
+     *     the node's namespace, codegen emits a topic-only remap rule from
+     *     this name to that one on the node's launch entry.  State it on
+     *     the port of the part def (a fact about the executable) and put
+     *     Ros_Topic_Name at the usage site (deployment).  The name must be
+     *     a plain topic name (no ~ or {...}, no token starting with __),
+     *     and the executable should create a single node, since the rule
+     *     applies to every node in its process.
      *
      * Optional; meaningful only on elements whose provenance is
      * Platform_Provided.  Codegen consumes it wherever it would otherwise
      * derive the native name (includes, payload types, package
-     * dependencies, launch entries).
-     *
-     * PROPOSED HAMR extension -- not yet implemented by codegen.  See
-     * PlatformProvidedTypes-design.md (repo root).
+     * dependencies, launch entries, remap rules).  See the ROS 2 chapters
+     * of the HAMR documentation, https://hamr.sireum.org/hamr-doc/ros2/.
      */
   }
 

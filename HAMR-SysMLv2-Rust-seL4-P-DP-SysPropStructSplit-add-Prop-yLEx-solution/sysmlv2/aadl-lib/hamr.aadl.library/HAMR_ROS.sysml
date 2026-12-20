@@ -28,19 +28,23 @@ library package HAMR_ROS {
      * "turtle1/cmd_vel" under namespace "uros_demo" resolves to
      * "/uros_demo/turtle1/cmd_vel").
      *
-     * May be attached to a port or to a connection (a connection-carried
-     * value applies to both endpoint ports).  Two ports joined by a
-     * connection whose explicit Ros_Topic_Names differ is an error; distinct
-     * unconnected ports sharing a topic name is legal ROS pub/sub
-     * (multi-writer/multi-reader) provided their payload types agree.  A port
-     * that is intentionally unconnected but carries a Ros_Topic_Name is the
-     * normal pattern for binding to an off-model (stock) node at the
-     * deployment layer.
+     * Attach it to a port.  A value on a connection is not carried into
+     * the instance model, so it has no effect; name one of the connected
+     * ports instead (a name on either end governs both).  Two ports joined
+     * by a connection whose explicit names resolve to different topics is
+     * an error; distinct unconnected ports sharing a topic name is legal
+     * ROS pub/sub (multi-writer/multi-reader) provided their payload types
+     * agree.  A port that is intentionally unconnected but carries a
+     * Ros_Topic_Name is the normal pattern for binding to an off-model
+     * (stock) node at the deployment layer.
      *
-     * PROPOSED HAMR extension -- not yet implemented by codegen.  See
-     * the Topic Naming section of PlatformProvidedTypes-design.md (repo
-     * root) for the full design, including the precedence rules and
-     * consistency checks.
+     * On a port of a Platform_Provided thread, Ros_Topic_Name without
+     * HAMR::Native_Name is taken to be the executable's own name too, so
+     * no remap is emitted.  With Native_Name, it is where this deployment
+     * puts the executable's topic: codegen remaps the native name to it.
+     *
+     * See the ROS 2 Topic Naming chapter of the HAMR documentation,
+     * https://hamr.sireum.org/hamr-doc/ros2-topic-naming/.
      */
   }
 
@@ -66,9 +70,8 @@ library package HAMR_ROS {
      * the node's logger name).  For a Platform_Provided component it is
      * applied in the generated launch entry.
      *
-     * PROPOSED HAMR extension -- not yet implemented by codegen.  See the
-     * Topic Naming and Platform-Provided Components sections of
-     * PlatformProvidedTypes-design.md (repo root).
+     * See the ROS 2 Topic Naming chapter of the HAMR documentation,
+     * https://hamr.sireum.org/hamr-doc/ros2-topic-naming/.
      */
   }
 }

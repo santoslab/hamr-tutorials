@@ -25,8 +25,10 @@ bool test_get_gen_gen_outstruct(SysPropStructSplit_Data_Model_StructXY *value) {
   return sb_queue_SysPropStructSplit_Data_Model_StructXY_1_dequeue(&tc_gen_gen_outstruct_recv, &numDropped, value);
 }
 
-void test_put_gen_gen_outstruct(SysPropStructSplit_Data_Model_StructXY *value) {
+bool test_put_gen_gen_outstruct(SysPropStructSplit_Data_Model_StructXY *value) {
+  // every bit pattern is a SysPropStructSplit_Data_Model_StructXY, as the receiving dequeue assumes
   sb_queue_SysPropStructSplit_Data_Model_StructXY_1_enqueue((sb_queue_SysPropStructSplit_Data_Model_StructXY_1_t *) tc_gen_gen_outstruct_queue, value);
+  return true;
 }
 
 sb_queue_SysPropStructSplit_Data_Model_StructXY_1_Recv_t tc_obs_gen_gen_outstruct_recv;
@@ -44,8 +46,10 @@ bool test_get_splitter_splitter_xfield(int32_t *value) {
   return sb_queue_int32_t_1_dequeue(&tc_splitter_splitter_xfield_recv, &numDropped, value);
 }
 
-void test_put_splitter_splitter_xfield(int32_t *value) {
+bool test_put_splitter_splitter_xfield(int32_t *value) {
+  // every bit pattern is a int32_t, as the receiving dequeue assumes
   sb_queue_int32_t_1_enqueue((sb_queue_int32_t_1_t *) tc_splitter_splitter_xfield_queue, value);
+  return true;
 }
 
 sb_queue_int32_t_1_Recv_t tc_obs_splitter_splitter_xfield_recv;
@@ -63,8 +67,10 @@ bool test_get_splitter_splitter_yfield(int32_t *value) {
   return sb_queue_int32_t_1_dequeue(&tc_splitter_splitter_yfield_recv, &numDropped, value);
 }
 
-void test_put_splitter_splitter_yfield(int32_t *value) {
+bool test_put_splitter_splitter_yfield(int32_t *value) {
+  // every bit pattern is a int32_t, as the receiving dequeue assumes
   sb_queue_int32_t_1_enqueue((sb_queue_int32_t_1_t *) tc_splitter_splitter_yfield_queue, value);
+  return true;
 }
 
 sb_queue_int32_t_1_Recv_t tc_obs_splitter_splitter_yfield_recv;
@@ -82,8 +88,10 @@ bool test_get_incx_incx_outxfield(int32_t *value) {
   return sb_queue_int32_t_1_dequeue(&tc_incx_incx_outxfield_recv, &numDropped, value);
 }
 
-void test_put_incx_incx_outxfield(int32_t *value) {
+bool test_put_incx_incx_outxfield(int32_t *value) {
+  // every bit pattern is a int32_t, as the receiving dequeue assumes
   sb_queue_int32_t_1_enqueue((sb_queue_int32_t_1_t *) tc_incx_incx_outxfield_queue, value);
+  return true;
 }
 
 sb_queue_int32_t_1_Recv_t tc_obs_incx_incx_outxfield_recv;
@@ -101,8 +109,10 @@ bool test_get_clampx_clampx_outxfield(int32_t *value) {
   return sb_queue_int32_t_1_dequeue(&tc_clampx_clampx_outxfield_recv, &numDropped, value);
 }
 
-void test_put_clampx_clampx_outxfield(int32_t *value) {
+bool test_put_clampx_clampx_outxfield(int32_t *value) {
+  // every bit pattern is a int32_t, as the receiving dequeue assumes
   sb_queue_int32_t_1_enqueue((sb_queue_int32_t_1_t *) tc_clampx_clampx_outxfield_queue, value);
+  return true;
 }
 
 sb_queue_int32_t_1_Recv_t tc_obs_clampx_clampx_outxfield_recv;
@@ -120,8 +130,10 @@ bool test_get_decy_decy_outyfield(int32_t *value) {
   return sb_queue_int32_t_1_dequeue(&tc_decy_decy_outyfield_recv, &numDropped, value);
 }
 
-void test_put_decy_decy_outyfield(int32_t *value) {
+bool test_put_decy_decy_outyfield(int32_t *value) {
+  // every bit pattern is a int32_t, as the receiving dequeue assumes
   sb_queue_int32_t_1_enqueue((sb_queue_int32_t_1_t *) tc_decy_decy_outyfield_queue, value);
+  return true;
 }
 
 sb_queue_int32_t_1_Recv_t tc_obs_decy_decy_outyfield_recv;
@@ -139,8 +151,10 @@ bool test_get_merger_merger_outstruct(SysPropStructSplit_Data_Model_StructXY *va
   return sb_queue_SysPropStructSplit_Data_Model_StructXY_1_dequeue(&tc_merger_merger_outstruct_recv, &numDropped, value);
 }
 
-void test_put_merger_merger_outstruct(SysPropStructSplit_Data_Model_StructXY *value) {
+bool test_put_merger_merger_outstruct(SysPropStructSplit_Data_Model_StructXY *value) {
+  // every bit pattern is a SysPropStructSplit_Data_Model_StructXY, as the receiving dequeue assumes
   sb_queue_SysPropStructSplit_Data_Model_StructXY_1_enqueue((sb_queue_SysPropStructSplit_Data_Model_StructXY_1_t *) tc_merger_merger_outstruct_queue, value);
+  return true;
 }
 
 sb_queue_SysPropStructSplit_Data_Model_StructXY_1_Recv_t tc_obs_merger_merger_outstruct_recv;
@@ -167,8 +181,10 @@ bool test_obs_get_consume_consume_sv_last_x(int32_t *value) {
 
 volatile sb_queue_int32_t_1_t *tc_inj_consume_consume_sv_last_x_queue = (volatile sb_queue_int32_t_1_t *) 0x20400000;
 
-void test_put_consume_consume_sv_last_x(int32_t *value) {
+bool test_put_consume_consume_sv_last_x(int32_t *value) {
+  // every bit pattern is a int32_t, as the receiving dequeue assumes
   sb_queue_int32_t_1_enqueue((sb_queue_int32_t_1_t *) tc_inj_consume_consume_sv_last_x_queue, value);
+  return true;
 }
 
 void init(void) {

@@ -25,8 +25,10 @@ bool test_get_temp_sensor_temp_sensor_current_temp(Isolette_Data_Model_Temp *val
   return sb_queue_Isolette_Data_Model_Temp_1_dequeue(&tc_temp_sensor_temp_sensor_current_temp_recv, &numDropped, value);
 }
 
-void test_put_temp_sensor_temp_sensor_current_temp(Isolette_Data_Model_Temp *value) {
+bool test_put_temp_sensor_temp_sensor_current_temp(Isolette_Data_Model_Temp *value) {
+  // every bit pattern is a Isolette_Data_Model_Temp, as the receiving dequeue assumes
   sb_queue_Isolette_Data_Model_Temp_1_enqueue((sb_queue_Isolette_Data_Model_Temp_1_t *) tc_temp_sensor_temp_sensor_current_temp_queue, value);
+  return true;
 }
 
 sb_queue_Isolette_Data_Model_Temp_1_Recv_t tc_obs_temp_sensor_temp_sensor_current_temp_recv;
@@ -44,8 +46,10 @@ bool test_get_temp_sensor_temp_sensor_temp_changed(uint8_t *value) {
   return sb_queue_uint8_t_1_dequeue(&tc_temp_sensor_temp_sensor_temp_changed_recv, &numDropped, value);
 }
 
-void test_put_temp_sensor_temp_sensor_temp_changed(uint8_t *value) {
+bool test_put_temp_sensor_temp_sensor_temp_changed(uint8_t *value) {
+  // every bit pattern is a uint8_t, as the receiving dequeue assumes
   sb_queue_uint8_t_1_enqueue((sb_queue_uint8_t_1_t *) tc_temp_sensor_temp_sensor_temp_changed_queue, value);
+  return true;
 }
 
 sb_queue_uint8_t_1_Recv_t tc_obs_temp_sensor_temp_sensor_temp_changed__temp_sensor_temp_sensor_recv;
@@ -134,8 +138,10 @@ bool test_get_operator_interface_operator_interface_desired_temp(Isolette_Data_M
   return sb_queue_Isolette_Data_Model_Set_Points_1_dequeue(&tc_operator_interface_operator_interface_desired_temp_recv, &numDropped, value);
 }
 
-void test_put_operator_interface_operator_interface_desired_temp(Isolette_Data_Model_Set_Points *value) {
+bool test_put_operator_interface_operator_interface_desired_temp(Isolette_Data_Model_Set_Points *value) {
+  // every bit pattern is a Isolette_Data_Model_Set_Points, as the receiving dequeue assumes
   sb_queue_Isolette_Data_Model_Set_Points_1_enqueue((sb_queue_Isolette_Data_Model_Set_Points_1_t *) tc_operator_interface_operator_interface_desired_temp_queue, value);
+  return true;
 }
 
 sb_queue_Isolette_Data_Model_Set_Points_1_Recv_t tc_obs_operator_interface_operator_interface_desired_temp__operator_interface_operator_interface_recv;
@@ -224,8 +230,12 @@ bool test_get_thermostat_thermostat_heat_control(Isolette_Data_Model_On_Off *val
   return sb_queue_Isolette_Data_Model_On_Off_1_dequeue(&tc_thermostat_thermostat_heat_control_recv, &numDropped, value);
 }
 
-void test_put_thermostat_thermostat_heat_control(Isolette_Data_Model_On_Off *value) {
+bool test_put_thermostat_thermostat_heat_control(Isolette_Data_Model_On_Off *value) {
+  if (!Isolette_Data_Model_On_Off_is_valid(value)) {
+    return false;
+  }
   sb_queue_Isolette_Data_Model_On_Off_1_enqueue((sb_queue_Isolette_Data_Model_On_Off_1_t *) tc_thermostat_thermostat_heat_control_queue, value);
+  return true;
 }
 
 sb_queue_Isolette_Data_Model_On_Off_1_Recv_t tc_obs_thermostat_thermostat_heat_control__thermostat_thermostat_recv;
@@ -353,20 +363,30 @@ bool test_obs_get_heat_source_heat_source_sv_heater_state(Isolette_Data_Model_On
 
 volatile sb_queue_Isolette_Data_Model_Set_Points_1_t *tc_inj_thermostat_thermostat_sv_currentSetPoints_queue = (volatile sb_queue_Isolette_Data_Model_Set_Points_1_t *) 0x20400000;
 
-void test_put_thermostat_thermostat_sv_currentSetPoints(Isolette_Data_Model_Set_Points *value) {
+bool test_put_thermostat_thermostat_sv_currentSetPoints(Isolette_Data_Model_Set_Points *value) {
+  // every bit pattern is a Isolette_Data_Model_Set_Points, as the receiving dequeue assumes
   sb_queue_Isolette_Data_Model_Set_Points_1_enqueue((sb_queue_Isolette_Data_Model_Set_Points_1_t *) tc_inj_thermostat_thermostat_sv_currentSetPoints_queue, value);
+  return true;
 }
 
 volatile sb_queue_Isolette_Data_Model_On_Off_1_t *tc_inj_thermostat_thermostat_sv_lastCmd_queue = (volatile sb_queue_Isolette_Data_Model_On_Off_1_t *) 0x20402000;
 
-void test_put_thermostat_thermostat_sv_lastCmd(Isolette_Data_Model_On_Off *value) {
+bool test_put_thermostat_thermostat_sv_lastCmd(Isolette_Data_Model_On_Off *value) {
+  if (!Isolette_Data_Model_On_Off_is_valid(value)) {
+    return false;
+  }
   sb_queue_Isolette_Data_Model_On_Off_1_enqueue((sb_queue_Isolette_Data_Model_On_Off_1_t *) tc_inj_thermostat_thermostat_sv_lastCmd_queue, value);
+  return true;
 }
 
 volatile sb_queue_Isolette_Data_Model_On_Off_1_t *tc_inj_heat_source_heat_source_sv_heater_state_queue = (volatile sb_queue_Isolette_Data_Model_On_Off_1_t *) 0x20404000;
 
-void test_put_heat_source_heat_source_sv_heater_state(Isolette_Data_Model_On_Off *value) {
+bool test_put_heat_source_heat_source_sv_heater_state(Isolette_Data_Model_On_Off *value) {
+  if (!Isolette_Data_Model_On_Off_is_valid(value)) {
+    return false;
+  }
   sb_queue_Isolette_Data_Model_On_Off_1_enqueue((sb_queue_Isolette_Data_Model_On_Off_1_t *) tc_inj_heat_source_heat_source_sv_heater_state_queue, value);
+  return true;
 }
 
 sb_event_counter_t test_sent_temp_sensor_temp_sensor_temp_changed(void) {
@@ -419,6 +439,10 @@ void test_clear_heat_source_heat_source_heat_control(sb_event_counter_t cutoff) 
   }
   tc_obs_thermostat_thermostat_heat_control__heat_source_heat_source_recv.numRecv =
     ((intmax_t) (cutoff - tc_obs_thermostat_thermostat_heat_control__heat_source_heat_source_clr_base) > 0) ? cutoff : tc_obs_thermostat_thermostat_heat_control__heat_source_heat_source_clr_base;
+}
+
+bool test_valid_Isolette_Data_Model_On_Off(const Isolette_Data_Model_On_Off *value) {
+  return Isolette_Data_Model_On_Off_is_valid(value);
 }
 
 void init(void) {

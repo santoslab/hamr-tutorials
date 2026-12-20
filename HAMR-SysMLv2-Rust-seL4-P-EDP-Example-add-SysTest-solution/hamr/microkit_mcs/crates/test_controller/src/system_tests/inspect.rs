@@ -16,25 +16,37 @@ pub mod channels {
 
 extern "C" {
   fn test_get_temp_sensor_temp_sensor_current_temp(value: *mut Isolette_Data_Model::Temp) -> bool;
-  fn test_put_temp_sensor_temp_sensor_current_temp(value: *mut Isolette_Data_Model::Temp);
+  fn test_put_temp_sensor_temp_sensor_current_temp(value: *mut Isolette_Data_Model::Temp) -> bool;
   fn test_get_temp_sensor_temp_sensor_temp_changed(value: *mut u8) -> bool;
-  fn test_put_temp_sensor_temp_sensor_temp_changed(value: *mut u8);
+  fn test_put_temp_sensor_temp_sensor_temp_changed(value: *mut u8) -> bool;
   fn test_get_operator_interface_operator_interface_desired_temp(value: *mut Isolette_Data_Model::Set_Points) -> bool;
-  fn test_put_operator_interface_operator_interface_desired_temp(value: *mut Isolette_Data_Model::Set_Points);
+  fn test_put_operator_interface_operator_interface_desired_temp(value: *mut Isolette_Data_Model::Set_Points) -> bool;
   fn test_get_thermostat_thermostat_heat_control(value: *mut Isolette_Data_Model::On_Off) -> bool;
-  fn test_put_thermostat_thermostat_heat_control(value: *mut Isolette_Data_Model::On_Off);
+  fn test_put_thermostat_thermostat_heat_control(value: *mut Isolette_Data_Model::On_Off) -> bool;
+  fn test_valid_Isolette_Data_Model_On_Off(value: *const Isolette_Data_Model::On_Off) -> bool;
   fn test_get_thermostat_thermostat_sv_currentSetPoints(value: *mut Isolette_Data_Model::Set_Points) -> bool;
   fn test_get_thermostat_thermostat_sv_lastCmd(value: *mut Isolette_Data_Model::On_Off) -> bool;
   fn test_get_heat_source_heat_source_sv_heater_state(value: *mut Isolette_Data_Model::On_Off) -> bool;
-  fn test_put_thermostat_thermostat_sv_currentSetPoints(value: *mut Isolette_Data_Model::Set_Points);
-  fn test_put_thermostat_thermostat_sv_lastCmd(value: *mut Isolette_Data_Model::On_Off);
-  fn test_put_heat_source_heat_source_sv_heater_state(value: *mut Isolette_Data_Model::On_Off);
+  fn test_put_thermostat_thermostat_sv_currentSetPoints(value: *mut Isolette_Data_Model::Set_Points) -> bool;
+  fn test_put_thermostat_thermostat_sv_lastCmd(value: *mut Isolette_Data_Model::On_Off) -> bool;
+  fn test_put_heat_source_heat_source_sv_heater_state(value: *mut Isolette_Data_Model::On_Off) -> bool;
   fn test_sent_temp_sensor_temp_sensor_temp_changed() -> u64;
   fn test_clear_thermostat_thermostat_temp_changed(cutoff: u64);
   fn test_sent_operator_interface_operator_interface_desired_temp() -> u64;
   fn test_clear_thermostat_thermostat_desired_temp(cutoff: u64);
   fn test_sent_thermostat_thermostat_heat_control() -> u64;
   fn test_clear_heat_source_heat_source_heat_control(cutoff: u64);
+}
+
+/// Fail the running test when an injection is refused: the receiving dequeue would drop
+/// the value, so the checks must not see it either.  Returns `ok`.
+fn rejected_unless(target: &str, ty: &str, ok: bool) -> bool {
+  if !ok {
+    crate::system_tests::harness::fail_with(format_args!(
+      "injection into {} ({}) rejected: not a valid {}, so the receiving dequeue would drop it; nothing was changed",
+      target, ty, ty));
+  }
+  ok
 }
 
 /// Current value of the port `temp_sensor_temp_sensor_current_temp`, or None when nothing is queued.
@@ -45,12 +57,28 @@ pub fn get_temp_sensor_temp_sensor_current_temp() -> Option<Isolette_Data_Model:
   }
 }
 
-/// Publish `value` to the port `temp_sensor_temp_sensor_current_temp`, as its producer would.
+/// Publish `value` to the port `temp_sensor_temp_sensor_current_temp`, as its producer would.  A value the
+/// consumers' dequeue would drop fails the test and changes nothing.
 pub fn put_temp_sensor_temp_sensor_current_temp(value: Isolette_Data_Model::Temp) {
-  unsafe {
-    let mut v = value;
-    test_put_temp_sensor_temp_sensor_current_temp(&mut v);
+  if !preflight_temp_sensor_temp_sensor_current_temp(&value) {
+    return;
   }
+  inject_temp_sensor_temp_sensor_current_temp(value);
+}
+
+/// Every bit pattern is a `Isolette_Data_Model::Temp`, so `temp_sensor_temp_sensor_current_temp`'s dequeue accepts any value.
+fn preflight_temp_sensor_temp_sensor_current_temp(_value: &Isolette_Data_Model::Temp) -> bool {
+  true
+}
+
+/// The send itself, of a value its preflight_ accepted.  The C side checks it again
+/// (it refuses what the dequeue would drop); false when it did.
+fn inject_temp_sensor_temp_sensor_current_temp(value: Isolette_Data_Model::Temp) -> bool {
+  let mut v = value;
+  if !unsafe { test_put_temp_sensor_temp_sensor_current_temp(&mut v) } {
+    return rejected_unless("temp_sensor_temp_sensor_current_temp", "Isolette_Data_Model::Temp", false);
+  }
+  true
 }
 
 /// Current value of the port `temp_sensor_temp_sensor_temp_changed`, or None when nothing is queued.
@@ -62,17 +90,30 @@ pub fn get_temp_sensor_temp_sensor_temp_changed() -> Option<u8> {
 }
 
 /// Publish `value` to the port `temp_sensor_temp_sensor_temp_changed`, as its producer would.  Every consumer
-/// receives it, and it ends this connection's setup batch (D39).
+/// receives it, and it ends this connection's setup batch (D39).  A value the
+/// consumers' dequeue would drop fails the test and changes nothing.
 pub fn put_temp_sensor_temp_sensor_temp_changed(value: u8) {
+  if !preflight_temp_sensor_temp_sensor_temp_changed(&value) {
+    return;
+  }
   end_setup_batch_temp_sensor_temp_sensor_temp_changed();
   inject_temp_sensor_temp_sensor_temp_changed(value);
 }
 
-/// The send itself, without ending the setup batch: what the setters use.
-fn inject_temp_sensor_temp_sensor_temp_changed(value: u8) {
+/// Every bit pattern is a `u8`, so `temp_sensor_temp_sensor_temp_changed`'s dequeue accepts any value.
+fn preflight_temp_sensor_temp_sensor_temp_changed(_value: &u8) -> bool {
+  true
+}
+
+/// The send itself, of a value its preflight_ accepted.  The C side checks it again
+/// (it refuses what the dequeue would drop); false when it did.
+fn inject_temp_sensor_temp_sensor_temp_changed(value: u8) -> bool {
   let mut v = value;
-  unsafe { test_put_temp_sensor_temp_sensor_temp_changed(&mut v); }
+  if !unsafe { test_put_temp_sensor_temp_sensor_temp_changed(&mut v) } {
+    return rejected_unless("temp_sensor_temp_sensor_temp_changed", "u8", false);
+  }
   crate::system_tests::observe::injected_port_temp_sensor_temp_sensor_temp_changed(&v);
+  true
 }
 
 /// Current value of the port `operator_interface_operator_interface_desired_temp`, or None when nothing is queued.
@@ -84,17 +125,30 @@ pub fn get_operator_interface_operator_interface_desired_temp() -> Option<Isolet
 }
 
 /// Publish `value` to the port `operator_interface_operator_interface_desired_temp`, as its producer would.  Every consumer
-/// receives it, and it ends this connection's setup batch (D39).
+/// receives it, and it ends this connection's setup batch (D39).  A value the
+/// consumers' dequeue would drop fails the test and changes nothing.
 pub fn put_operator_interface_operator_interface_desired_temp(value: Isolette_Data_Model::Set_Points) {
+  if !preflight_operator_interface_operator_interface_desired_temp(&value) {
+    return;
+  }
   end_setup_batch_operator_interface_operator_interface_desired_temp();
   inject_operator_interface_operator_interface_desired_temp(value);
 }
 
-/// The send itself, without ending the setup batch: what the setters use.
-fn inject_operator_interface_operator_interface_desired_temp(value: Isolette_Data_Model::Set_Points) {
+/// Every bit pattern is a `Isolette_Data_Model::Set_Points`, so `operator_interface_operator_interface_desired_temp`'s dequeue accepts any value.
+fn preflight_operator_interface_operator_interface_desired_temp(_value: &Isolette_Data_Model::Set_Points) -> bool {
+  true
+}
+
+/// The send itself, of a value its preflight_ accepted.  The C side checks it again
+/// (it refuses what the dequeue would drop); false when it did.
+fn inject_operator_interface_operator_interface_desired_temp(value: Isolette_Data_Model::Set_Points) -> bool {
   let mut v = value;
-  unsafe { test_put_operator_interface_operator_interface_desired_temp(&mut v); }
+  if !unsafe { test_put_operator_interface_operator_interface_desired_temp(&mut v) } {
+    return rejected_unless("operator_interface_operator_interface_desired_temp", "Isolette_Data_Model::Set_Points", false);
+  }
   crate::system_tests::observe::injected_port_operator_interface_operator_interface_desired_temp(&v);
+  true
 }
 
 /// Current value of the port `thermostat_thermostat_heat_control`, or None when nothing is queued.
@@ -106,17 +160,31 @@ pub fn get_thermostat_thermostat_heat_control() -> Option<Isolette_Data_Model::O
 }
 
 /// Publish `value` to the port `thermostat_thermostat_heat_control`, as its producer would.  Every consumer
-/// receives it, and it ends this connection's setup batch (D39).
+/// receives it, and it ends this connection's setup batch (D39).  A value the
+/// consumers' dequeue would drop fails the test and changes nothing.
 pub fn put_thermostat_thermostat_heat_control(value: Isolette_Data_Model::On_Off) {
+  if !preflight_thermostat_thermostat_heat_control(&value) {
+    return;
+  }
   end_setup_batch_thermostat_thermostat_heat_control();
   inject_thermostat_thermostat_heat_control(value);
 }
 
-/// The send itself, without ending the setup batch: what the setters use.
-fn inject_thermostat_thermostat_heat_control(value: Isolette_Data_Model::On_Off) {
+/// Whether `thermostat_thermostat_heat_control`'s dequeue would accept `value`; if not, the running test fails and
+/// the caller changes nothing.
+fn preflight_thermostat_thermostat_heat_control(value: &Isolette_Data_Model::On_Off) -> bool {
+  rejected_unless("thermostat_thermostat_heat_control", "Isolette_Data_Model::On_Off", unsafe { test_valid_Isolette_Data_Model_On_Off(value) })
+}
+
+/// The send itself, of a value its preflight_ accepted.  The C side checks it again
+/// (it refuses what the dequeue would drop); false when it did.
+fn inject_thermostat_thermostat_heat_control(value: Isolette_Data_Model::On_Off) -> bool {
   let mut v = value;
-  unsafe { test_put_thermostat_thermostat_heat_control(&mut v); }
+  if !unsafe { test_put_thermostat_thermostat_heat_control(&mut v) } {
+    return rejected_unless("thermostat_thermostat_heat_control", "Isolette_Data_Model::On_Off", false);
+  }
   crate::system_tests::observe::injected_port_thermostat_thermostat_heat_control(&v);
+  true
 }
 
 /// Current value of the GUMBO state variable `thermostat_thermostat_sv_currentSetPoints`, or None when nothing is queued.
@@ -145,35 +213,67 @@ pub fn get_heat_source_heat_source_sv_heater_state() -> Option<Isolette_Data_Mod
 
 /// Set the GUMBO state variable `currentSetPoints` on `thermostat_thermostat`.  The thread adopts
 /// it at the start of its next dispatch, before computing; if nothing is set it keeps
-/// the value it already had.
+/// the value it already had.  A value the thread's dequeue would drop fails the test
+/// and changes nothing.
 pub fn put_thermostat_thermostat_sv_currentSetPoints(value: Isolette_Data_Model::Set_Points) {
-  crate::system_tests::observe::injected_thermostat_thermostat_sv_currentSetPoints(value.clone());
-  unsafe {
-    let mut v = value;
-    test_put_thermostat_thermostat_sv_currentSetPoints(&mut v);
+  if !preflight_thermostat_thermostat_sv_currentSetPoints(&value) {
+    return;
   }
+  let mut v = value;
+  if !unsafe { test_put_thermostat_thermostat_sv_currentSetPoints(&mut v) } {
+    rejected_unless("thermostat_thermostat.currentSetPoints", "Isolette_Data_Model::Set_Points", false);
+    return;
+  }
+  crate::system_tests::observe::injected_thermostat_thermostat_sv_currentSetPoints(v);
+}
+
+/// Every bit pattern is a `Isolette_Data_Model::Set_Points`, so `thermostat_thermostat.currentSetPoints`'s dequeue accepts any value.
+fn preflight_thermostat_thermostat_sv_currentSetPoints(_value: &Isolette_Data_Model::Set_Points) -> bool {
+  true
 }
 
 /// Set the GUMBO state variable `lastCmd` on `thermostat_thermostat`.  The thread adopts
 /// it at the start of its next dispatch, before computing; if nothing is set it keeps
-/// the value it already had.
+/// the value it already had.  A value the thread's dequeue would drop fails the test
+/// and changes nothing.
 pub fn put_thermostat_thermostat_sv_lastCmd(value: Isolette_Data_Model::On_Off) {
-  crate::system_tests::observe::injected_thermostat_thermostat_sv_lastCmd(value.clone());
-  unsafe {
-    let mut v = value;
-    test_put_thermostat_thermostat_sv_lastCmd(&mut v);
+  if !preflight_thermostat_thermostat_sv_lastCmd(&value) {
+    return;
   }
+  let mut v = value;
+  if !unsafe { test_put_thermostat_thermostat_sv_lastCmd(&mut v) } {
+    rejected_unless("thermostat_thermostat.lastCmd", "Isolette_Data_Model::On_Off", false);
+    return;
+  }
+  crate::system_tests::observe::injected_thermostat_thermostat_sv_lastCmd(v);
+}
+
+/// Whether `thermostat_thermostat.lastCmd`'s dequeue would accept `value`; if not, the running test fails and
+/// the caller changes nothing.
+fn preflight_thermostat_thermostat_sv_lastCmd(value: &Isolette_Data_Model::On_Off) -> bool {
+  rejected_unless("thermostat_thermostat.lastCmd", "Isolette_Data_Model::On_Off", unsafe { test_valid_Isolette_Data_Model_On_Off(value) })
 }
 
 /// Set the GUMBO state variable `heater_state` on `heat_source_heat_source`.  The thread adopts
 /// it at the start of its next dispatch, before computing; if nothing is set it keeps
-/// the value it already had.
+/// the value it already had.  A value the thread's dequeue would drop fails the test
+/// and changes nothing.
 pub fn put_heat_source_heat_source_sv_heater_state(value: Isolette_Data_Model::On_Off) {
-  crate::system_tests::observe::injected_heat_source_heat_source_sv_heater_state(value.clone());
-  unsafe {
-    let mut v = value;
-    test_put_heat_source_heat_source_sv_heater_state(&mut v);
+  if !preflight_heat_source_heat_source_sv_heater_state(&value) {
+    return;
   }
+  let mut v = value;
+  if !unsafe { test_put_heat_source_heat_source_sv_heater_state(&mut v) } {
+    rejected_unless("heat_source_heat_source.heater_state", "Isolette_Data_Model::On_Off", false);
+    return;
+  }
+  crate::system_tests::observe::injected_heat_source_heat_source_sv_heater_state(v);
+}
+
+/// Whether `heat_source_heat_source.heater_state`'s dequeue would accept `value`; if not, the running test fails and
+/// the caller changes nothing.
+fn preflight_heat_source_heat_source_sv_heater_state(value: &Isolette_Data_Model::On_Off) -> bool {
+  rejected_unless("heat_source_heat_source.heater_state", "Isolette_Data_Model::On_Off", unsafe { test_valid_Isolette_Data_Model_On_Off(value) })
 }
 
 /// Discard every event pending for `thermostat_thermostat` on its input `temp_changed`.  The thread applies
@@ -196,6 +296,9 @@ fn setup_none_thermostat_thermostat_temp_changed() {
 /// first `Some` on the connection in a batch injects it once; another consumer's
 /// `Some` with the same value shares that injection, and a different one fails the test.
 fn setup_some_thermostat_thermostat_temp_changed(value: u8) {
+  if !preflight_temp_sensor_temp_sensor_temp_changed(&value) {
+    return;
+  }
   unsafe {
     SETUP_NONE_thermostat_thermostat_temp_changed = false;
     match &SETUP_BATCH_temp_sensor_temp_sensor_temp_changed {
@@ -210,7 +313,9 @@ fn setup_some_thermostat_thermostat_temp_changed(value: u8) {
       }
       None => {
         let s0 = test_sent_temp_sensor_temp_sensor_temp_changed();
-        inject_temp_sensor_temp_sensor_temp_changed(value.clone());
+        if !inject_temp_sensor_temp_sensor_temp_changed(value.clone()) {
+          return;
+        }
         SETUP_BATCH_temp_sensor_temp_sensor_temp_changed = Some((s0, value, "thermostat_thermostat.temp_changed"));
         test_clear_thermostat_thermostat_temp_changed(s0);
         setup_resend_none_temp_sensor_temp_sensor_temp_changed();
@@ -259,6 +364,9 @@ fn setup_none_thermostat_thermostat_desired_temp() {
 /// first `Some` on the connection in a batch injects it once; another consumer's
 /// `Some` with the same value shares that injection, and a different one fails the test.
 fn setup_some_thermostat_thermostat_desired_temp(value: Isolette_Data_Model::Set_Points) {
+  if !preflight_operator_interface_operator_interface_desired_temp(&value) {
+    return;
+  }
   unsafe {
     SETUP_NONE_thermostat_thermostat_desired_temp = false;
     match &SETUP_BATCH_operator_interface_operator_interface_desired_temp {
@@ -273,7 +381,9 @@ fn setup_some_thermostat_thermostat_desired_temp(value: Isolette_Data_Model::Set
       }
       None => {
         let s0 = test_sent_operator_interface_operator_interface_desired_temp();
-        inject_operator_interface_operator_interface_desired_temp(value.clone());
+        if !inject_operator_interface_operator_interface_desired_temp(value.clone()) {
+          return;
+        }
         SETUP_BATCH_operator_interface_operator_interface_desired_temp = Some((s0, value, "thermostat_thermostat.desired_temp"));
         test_clear_thermostat_thermostat_desired_temp(s0);
         setup_resend_none_operator_interface_operator_interface_desired_temp();
@@ -322,6 +432,9 @@ fn setup_none_heat_source_heat_source_heat_control() {
 /// first `Some` on the connection in a batch injects it once; another consumer's
 /// `Some` with the same value shares that injection, and a different one fails the test.
 fn setup_some_heat_source_heat_source_heat_control(value: Isolette_Data_Model::On_Off) {
+  if !preflight_thermostat_thermostat_heat_control(&value) {
+    return;
+  }
   unsafe {
     SETUP_NONE_heat_source_heat_source_heat_control = false;
     match &SETUP_BATCH_thermostat_thermostat_heat_control {
@@ -336,7 +449,9 @@ fn setup_some_heat_source_heat_source_heat_control(value: Isolette_Data_Model::O
       }
       None => {
         let s0 = test_sent_thermostat_thermostat_heat_control();
-        inject_thermostat_thermostat_heat_control(value.clone());
+        if !inject_thermostat_thermostat_heat_control(value.clone()) {
+          return;
+        }
         SETUP_BATCH_thermostat_thermostat_heat_control = Some((s0, value, "heat_source_heat_source.heat_control"));
         test_clear_heat_source_heat_source_heat_control(s0);
         setup_resend_none_thermostat_thermostat_heat_control();
@@ -388,6 +503,19 @@ pub struct thermostat_thermostat_PreState {
 /// it up on its next dispatch, so the usual ordering applies: park immediately
 /// before it with `api::run_to_thread`, set, then `api::sstep(1)`.
 pub fn set_thermostat_thermostat(s: thermostat_thermostat_PreState) {
+  let mut ok = true;
+  ok = preflight_temp_sensor_temp_sensor_current_temp(&s.current_temp) && ok;
+  if let Some(v) = &s.temp_changed {
+    ok = preflight_temp_sensor_temp_sensor_temp_changed(v) && ok;
+  }
+  if let Some(v) = &s.desired_temp {
+    ok = preflight_operator_interface_operator_interface_desired_temp(v) && ok;
+  }
+  ok = preflight_thermostat_thermostat_sv_currentSetPoints(&s.sv_currentSetPoints) && ok;
+  ok = preflight_thermostat_thermostat_sv_lastCmd(&s.sv_lastCmd) && ok;
+  if !ok {
+    return;
+  }
   put_temp_sensor_temp_sensor_current_temp(s.current_temp);
   match s.temp_changed {
     Some(v) => setup_some_thermostat_thermostat_temp_changed(v),
@@ -413,6 +541,14 @@ pub struct heat_source_heat_source_PreState {
 /// it up on its next dispatch, so the usual ordering applies: park immediately
 /// before it with `api::run_to_thread`, set, then `api::sstep(1)`.
 pub fn set_heat_source_heat_source(s: heat_source_heat_source_PreState) {
+  let mut ok = true;
+  if let Some(v) = &s.heat_control {
+    ok = preflight_thermostat_thermostat_heat_control(v) && ok;
+  }
+  ok = preflight_heat_source_heat_source_sv_heater_state(&s.sv_heater_state) && ok;
+  if !ok {
+    return;
+  }
   match s.heat_control {
     Some(v) => setup_some_heat_source_heat_source_heat_control(v),
     None => setup_none_heat_source_heat_source_heat_control(),
